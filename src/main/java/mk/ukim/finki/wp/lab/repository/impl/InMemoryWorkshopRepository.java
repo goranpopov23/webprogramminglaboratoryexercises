@@ -23,6 +23,16 @@ public class InMemoryWorkshopRepository implements WorkshopRepository {
     }
 
     @Override
+    public Workshop findById(Long id){
+        return DataHolder.workshops.stream().filter(x -> x.getId().equals(id)).findFirst().orElse(null);
+    }
+
+    @Override
+    public void deleteById(Long id) {
+        DataHolder.workshops.removeIf(x -> x.getId().equals(id));
+    }
+
+    @Override
     public List<Workshop> search(String text, Double maxPrice) {
         if(text == null || text.isEmpty()){
             return DataHolder.workshops.stream().filter(x -> x.getPrice() <= maxPrice).collect(Collectors.toList());
@@ -36,5 +46,11 @@ public class InMemoryWorkshopRepository implements WorkshopRepository {
         }
         return DataHolder.workshops.stream().filter(x -> (x.getTitle().toLowerCase().contains(textToLowerCase)
                 || x.getCategory().toLowerCase().contains(textToLowerCase)) && x.getPrice() <= maxPrice).collect(Collectors.toList());
+    }
+
+    @Override
+    public Workshop save(Workshop workshop) {
+        DataHolder.workshops.add(workshop);
+        return workshop;
     }
 }
