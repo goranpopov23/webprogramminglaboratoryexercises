@@ -3,7 +3,6 @@ package mk.ukim.finki.wp.lab.service.impl;
 import mk.ukim.finki.wp.lab.model.Instructor;
 import mk.ukim.finki.wp.lab.model.Workshop;
 import mk.ukim.finki.wp.lab.repository.WorkshopRepository;
-import mk.ukim.finki.wp.lab.repository.impl.InMemoryWorkshopRepository;
 import mk.ukim.finki.wp.lab.service.InstructorService;
 import mk.ukim.finki.wp.lab.service.WorkshopService;
 import org.springframework.stereotype.Service;
@@ -15,7 +14,7 @@ public class WorkshopServiceImpl implements WorkshopService {
     private final WorkshopRepository workshopRepository;
     private final InstructorService instructorService;
 
-    public WorkshopServiceImpl(InMemoryWorkshopRepository repository, InstructorServiceImpl instructorService){
+    public WorkshopServiceImpl(WorkshopRepository repository, InstructorServiceImpl instructorService){
         workshopRepository = repository;
         this.instructorService = instructorService;
     }
@@ -27,7 +26,12 @@ public class WorkshopServiceImpl implements WorkshopService {
 
     @Override
     public List<Workshop> search(String text, Double maxPrice) {
-        return this.workshopRepository.search(text,maxPrice);
+        return this.workshopRepository.findAllByTitleContainingIgnoreCaseOrCategoryContainingIgnoreCaseOrPriceLessThanEqual(text, text, maxPrice);
+    }
+
+    @Override
+    public List<Workshop> findAllByInstructor(Long instructorId) {
+        return this.workshopRepository.findAllByInstructor_Id(instructorId);
     }
 
     @Override
@@ -47,7 +51,7 @@ public class WorkshopServiceImpl implements WorkshopService {
 
     @Override
     public Workshop editWorkshop(Long workshopId, String title, String category, Double price, Integer capacity, Long instructorId) {
-        Workshop workshop = workshopRepository.findById(workshopId);
+        Workshop workshop = workshopRepository.findById(workshopId).orElse(null);
 
         if (workshop == null) {
             throw new IllegalArgumentException("Workshop not found");
@@ -70,7 +74,7 @@ public class WorkshopServiceImpl implements WorkshopService {
 
     @Override
     public Workshop deleteWorkshop(Long id) {
-        Workshop workshop = workshopRepository.findById(id);
+        Workshop workshop = workshopRepository.findById(id).orElse(null);
 
         workshopRepository.deleteById(id);
 
@@ -79,6 +83,6 @@ public class WorkshopServiceImpl implements WorkshopService {
 
     @Override
     public Workshop findById(Long id) {
-        return workshopRepository.findById(id);
+        return workshopRepository.findById(id).orElse(null);
     }
 }

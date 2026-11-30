@@ -1,15 +1,13 @@
 package mk.ukim.finki.wp.lab.repository;
 
 import mk.ukim.finki.wp.lab.model.Workshop;
+import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
 import java.util.Optional;
 
-public interface WorkshopRepository {
-    List<Workshop> findAll();
+public interface WorkshopRepository extends JpaRepository<Workshop, Long> {
     Optional<Workshop> findByTitle(String title);
-    Workshop findById(Long id);
-    void deleteById(Long id);
-    List<Workshop> search(String text, Double maxPrice);
-    Workshop save(Workshop workshop);
+    List<Workshop> findAllByInstructor_Id(Long instructorId);
+    List<Workshop> findAllByTitleContainingIgnoreCaseOrCategoryContainingIgnoreCaseOrPriceLessThanEqual(String text, String text2, Double price);
 }

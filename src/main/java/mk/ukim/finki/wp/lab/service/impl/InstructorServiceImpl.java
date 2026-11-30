@@ -2,18 +2,16 @@ package mk.ukim.finki.wp.lab.service.impl;
 
 import mk.ukim.finki.wp.lab.model.Instructor;
 import mk.ukim.finki.wp.lab.repository.InstructorRepository;
-import mk.ukim.finki.wp.lab.repository.impl.InMemoryInstructorRepository;
 import mk.ukim.finki.wp.lab.service.InstructorService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class InstructorServiceImpl implements InstructorService {
     private final InstructorRepository repository;
 
-    public InstructorServiceImpl(InMemoryInstructorRepository repository) {
+    public InstructorServiceImpl(InstructorRepository repository) {
         this.repository = repository;
     }
 
@@ -24,6 +22,6 @@ public class InstructorServiceImpl implements InstructorService {
 
     @Override
     public Instructor findById(Long id) {
-        return repository.findById(id);
+        return repository.findById(id).orElse(null);
     }
 }

@@ -48,6 +48,22 @@
    th:text="${errorMessage}">
 </p>
 
+<form th:action="@{/workshops}" method="GET">
+  <label for="instructorId">Filter by instructor:</label>
+
+  <select name="instructorId" id="instructorId">
+    <option value="">All instructors</option>
+
+    <option th:each="instructor : ${instructors}"
+            th:value="${instructor.id}"
+            th:text="${instructor.name + ' ' + instructor.surname}"
+            th:selected="${instructorId != null and instructorId == instructor.id}">
+    </option>
+  </select>
+
+  <button type="submit">Filter</button>
+</form>
+
 <!-- Search form -->
 <form action="/workshops" method="GET">
 

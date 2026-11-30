@@ -26,10 +26,12 @@ public class WorkshopController {
     }
 
     @GetMapping
-    public String getWorkshopsPage(@RequestParam(required = false) String text,
-                                   @RequestParam(required = false) Double maxPrice,
-                                   @RequestParam(required = false) String errorMessage,
-                                   Model model) {
+    public String getWorkshopsPage(
+            @RequestParam(required = false) String text,
+            @RequestParam(required = false) Double maxPrice,
+            @RequestParam(required = false) Long instructorId,
+            @RequestParam(required = false) String errorMessage,
+            Model model) {
 
         if (errorMessage != null && !errorMessage.isEmpty()) {
             model.addAttribute("hasError", true);
@@ -44,13 +46,21 @@ public class WorkshopController {
 
         List<Workshop> workshops;
 
-        if (text != null || maxPrice != null) {
+        if (instructorId != null) {
+            workshops = workshopService.findAllByInstructor(instructorId);
+        } else if (text != null || maxPrice != null) {
             workshops = workshopService.search(text, maxPrice);
         } else {
             workshops = workshopService.listAll();
         }
 
         model.addAttribute("workshops", workshops);
+        model.addAttribute("instructors", instructorService.findAll());
+
+        // Preserve selected filter values in the page.
+        model.addAttribute("text", text);
+        model.addAttribute("maxPrice", maxPrice);
+        model.addAttribute("instructorId", instructorId);
 
         return "listWorkshops";
     }

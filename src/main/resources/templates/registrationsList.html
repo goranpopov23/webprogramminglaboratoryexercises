@@ -11,7 +11,7 @@
 
 <div>
   <ul>
-    <li th:each="registration : ${registrations}" th:text="${'Title:' + registration.getWorkshopTitle() + ' Name:' + registration.getParticipantName()}"></li>
+    <li th:each="registration : ${registrations}" th:text="${'Title:' + registration.workshop.getTitle() + ' Name:' + registration.getParticipantName()}"></li>
   </ul>
 </div>
 

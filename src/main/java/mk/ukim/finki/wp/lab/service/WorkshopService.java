@@ -7,6 +7,7 @@ import java.util.List;
 public interface WorkshopService {
     List<Workshop> listAll();
     List<Workshop> search(String text, Double maxPrice);
+    List<Workshop> findAllByInstructor(Long instructorId);
     Workshop saveWorkshop(String title, String category, Double price, Integer capacity, Long instructorId);
     Workshop editWorkshop(Long workshopId, String title, String category, Double price, Integer capacity, Long instructorId);
     Workshop deleteWorkshop(Long id);

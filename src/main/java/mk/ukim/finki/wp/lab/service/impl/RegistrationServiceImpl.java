@@ -2,8 +2,8 @@ package mk.ukim.finki.wp.lab.service.impl;
 
 import mk.ukim.finki.wp.lab.model.Registration;
 import mk.ukim.finki.wp.lab.model.Workshop;
-import mk.ukim.finki.wp.lab.repository.impl.InMemoryRegistrationRepository;
-import mk.ukim.finki.wp.lab.repository.impl.InMemoryWorkshopRepository;
+import mk.ukim.finki.wp.lab.repository.RegistrationRepository;
+import mk.ukim.finki.wp.lab.repository.WorkshopRepository;
 import mk.ukim.finki.wp.lab.service.RegistrationService;
 import org.springframework.stereotype.Service;
 
@@ -11,10 +11,10 @@ import java.util.List;
 
 @Service
 public class RegistrationServiceImpl implements RegistrationService {
-    private final InMemoryRegistrationRepository _registrationRepository;
-    private final InMemoryWorkshopRepository _workshopRepository;
+    private final RegistrationRepository _registrationRepository;
+    private final WorkshopRepository _workshopRepository;
 
-    public RegistrationServiceImpl(InMemoryRegistrationRepository repository, InMemoryWorkshopRepository wrepository){
+    public RegistrationServiceImpl(RegistrationRepository repository, WorkshopRepository wrepository){
         _registrationRepository = repository;
         _workshopRepository = wrepository;
     }
@@ -34,7 +34,7 @@ public class RegistrationServiceImpl implements RegistrationService {
             throw new IllegalArgumentException("Not enough free seats.");
         }
 
-        Registration registration = new Registration(workshopTitle,participantName,participantEmail,numberOfSeats);
+        Registration registration = new Registration(workshop,participantName,participantEmail,numberOfSeats);
 
         workshop.setCapacity(workshop.getCapacity() - numberOfSeats);
 
@@ -48,6 +48,6 @@ public class RegistrationServiceImpl implements RegistrationService {
 
     @Override
     public List<Registration> findByWorkshopCategory(String category) {
-            return _registrationRepository.findByWorkshopCategory(category);
+            return _registrationRepository.findByWorkshop_Category(category);
     }
 }
