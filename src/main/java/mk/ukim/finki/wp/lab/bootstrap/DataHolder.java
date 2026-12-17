@@ -46,11 +46,12 @@ public class DataHolder {
             "sarah.johnson@gmail.com", "sarah.johnson",
             "michael.brown@gmail.com", "michael.brown"
         );
-        instructorRepository.findAll().forEach(i -> {
+        List<Instructor> existingInstructors = instructorRepository.findAll();
+        existingInstructors.forEach(i -> {
             String username = usernames.get(i.getEmail());
             if (username != null && !username.equals(i.getUsername())) i.setUsername(username);
         });
-        instructorRepository.flush();
+        instructorRepository.saveAll(existingInstructors);
 
         Map<String, Instructor> instructors = instructorRepository.findAll().stream()
             .collect(Collectors.toMap(Instructor::getEmail, Function.identity()));
