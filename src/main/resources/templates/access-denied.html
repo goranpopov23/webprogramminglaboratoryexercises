@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head><meta charset="utf-8"><title>Access denied</title></head>
+<body><h1>Пристапот е одбиен</h1>
+<p>Немате дозвола за пристап до оваа страница.</p>
+<p sec:authorize="isAuthenticated()">Најавен корисник: <b sec:authentication="name"></b></p>
+<a th:href="@{/workshops}">Назад кон работилници</a></body></html>
