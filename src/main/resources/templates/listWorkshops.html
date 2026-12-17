@@ -1,186 +1,73 @@
-
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="utf-8">
-  <title>Workshop Registration</title>
-
-  <style>
-    body {
-      width: 900px;
-      margin: auto;
-      font-family: Arial, sans-serif;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 20px;
-    }
-
-    th, td {
-      border: 1px solid #ddd;
-      padding: 10px;
-      text-align: left;
-    }
-
-    th {
-      background-color: #eee;
-    }
-
-    .error {
-      color: red;
-    }
-
-    form {
-      margin-top: 20px;
-    }
-  </style>
-</head>
-
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head><meta charset="utf-8"><title>Workshop Registration</title>
+<style>
+body{width:1000px;margin:30px auto;font-family:Arial,sans-serif}
+table{width:100%;border-collapse:collapse;margin-top:20px}
+th,td{border:1px solid #ddd;padding:10px;text-align:left}th{background:#eee}
+.error{color:red}form{margin-top:16px}.header{display:flex;justify-content:space-between;align-items:center}
+</style></head>
 <body>
+<div class="header">
+<h1>Workshop Registration</h1>
+<div>
+  <a sec:authorize="isAnonymous()" th:href="@{/login}">Најава</a>
+  <span sec:authorize="isAuthenticated()">Најавен: <b sec:authentication="name"></b>
+    (<span sec:authorize="hasRole('ADMIN')">ADMIN</span><span sec:authorize="hasRole('INSTRUCTOR')">INSTRUCTOR</span><span sec:authorize="hasRole('USER')">USER</span>)
+  </span>
+  <a sec:authorize="hasRole('USER')" th:href="@{/my-registrations}">Мои регистрации</a>
+  <a sec:authorize="hasRole('INSTRUCTOR')" th:href="@{/my-workshops}">Мои работилници</a>
+  <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" style="display:inline"><button type="submit">Одјава</button></form>
+</div></div>
 
-<h1>Welcome to our Workshop Registration App</h1>
+<p class="error" th:if="${errorMessage != null}" th:text="${errorMessage}"></p>
 
-<!-- Error message -->
-<p class="error"
-   th:if="${errorMessage != null}"
-   th:text="${errorMessage}">
-</p>
-
-<form th:action="@{/workshops}" method="GET">
-  <label for="instructorId">Filter by instructor:</label>
-
-  <select name="instructorId" id="instructorId">
-    <option value="">All instructors</option>
-
-    <option th:each="instructor : ${instructors}"
-            th:value="${instructor.id}"
-            th:text="${instructor.name + ' ' + instructor.surname}"
-            th:selected="${instructorId != null and instructorId == instructor.id}">
-    </option>
-  </select>
-
-  <button type="submit">Filter</button>
+<form th:action="@{/workshops}" method="get">
+<label for="instructorId">Filter by instructor:</label>
+<select name="instructorId" id="instructorId">
+<option value="">All instructors</option>
+<option th:each="instructor : ${instructors}" th:value="${instructor.id}"
+th:text="${instructor.name + ' ' + instructor.surname}"
+th:selected="${instructorId != null and instructorId == instructor.id}"></option>
+</select><button type="submit">Filter</button>
 </form>
 
-<!-- Search form -->
-<form action="/workshops" method="GET">
-
-  <h2>Search workshops:</h2>
-
-  <label>Title or category contains:</label>
-  <input type="text" name="text">
-
-  <label>Max price:</label>
-  <input type="number" name="maxPrice"
-         min="0" step="0.01">
-
-  <input type="submit" value="Search">
-
+<form th:action="@{/workshops}" method="get">
+<h2>Search workshops</h2>
+<label>Title or category contains:</label><input type="text" name="text" th:value="${text}">
+<label>Max price:</label><input type="number" name="maxPrice" min="0" step="0.01" th:value="${maxPrice}">
+<button type="submit">Search</button>
 </form>
 
-<!-- Add workshop button -->
 <h2>Manage workshops</h2>
+<a sec:authorize="hasAnyRole('ADMIN','INSTRUCTOR')" th:href="@{/workshops/workshop-form}">Add New Workshop</a>
 
-<a href="/workshops/workshop-form">
-  <button type="button">Add New Workshop</button>
-</a>
+<table><thead><tr><th>Title</th><th>Category</th><th>Price</th><th>Free seats</th><th>Instructor</th><th>Actions</th></tr></thead>
+<tbody><tr th:each="w : ${workshops}">
+<td th:text="${w.title}"></td><td th:text="${w.category}"></td><td th:text="${w.price}"></td><td th:text="${w.capacity}"></td>
+<td th:text="${w.instructor.name + ' ' + w.instructor.surname}"></td>
+<td>
+<a sec:authorize="hasRole('ADMIN')" th:href="@{/workshops/workshop-form/{id}(id=${w.id})}">Edit</a>
+<th:block sec:authorize="hasRole('INSTRUCTOR')">
+<a th:if="${w.instructor.username == currentUsername}" th:href="@{/workshops/workshop-form/{id}(id=${w.id})}">Edit</a>
+</th:block>
+<form sec:authorize="hasRole('ADMIN')" th:action="@{/workshops/delete/{id}(id=${w.id})}" method="post" style="display:inline">
+<button type="submit">Delete</button></form>
+</td></tr></tbody></table>
 
-<!-- Workshops table -->
-<table>
-
-  <thead>
-  <tr>
-    <th>Title</th>
-    <th>Category</th>
-    <th>Price</th>
-    <th>Free seats</th>
-    <th>Instructor</th>
-    <th>Actions</th>
-  </tr>
-  </thead>
-
-  <tbody>
-
-  <tr th:each="workshop : ${workshops}">
-
-    <td th:text="${workshop.title}"></td>
-
-    <td th:text="${workshop.category}"></td>
-
-    <td th:text="${workshop.price}"></td>
-
-    <td th:text="${workshop.capacity}"></td>
-
-    <td th:text="${workshop.instructor.name + ' '
-                    + workshop.instructor.surname}"></td>
-
-    <td>
-
-      <!-- Edit -->
-      <a th:href="@{/workshops/workshop-form/{id}(id=${workshop.id})}">
-        <button type="button">Edit</button>
-      </a>
-
-      <!-- Delete -->
-      <form th:action="@{/workshops/delete/{id}(id=${workshop.id})}"
-            method="POST"
-            style="display:inline;">
-
-        <button type="submit">Delete</button>
-
-      </form>
-
-    </td>
-
-  </tr>
-
-  </tbody>
-
-</table>
-
-<!-- Registration form -->
-<form action="/registration" method="POST">
-
-  <h2>Choose a workshop:</h2>
-
-  <div th:each="workshop : ${workshops}">
-
-    <input type="radio"
-           name="workshopTitle"
-           th:value="${workshop.title}"
-           th:disabled="${workshop.capacity == 0}"
-           required>
-
-    <span th:text="${'Title: ' + workshop.title
-            + ', Category: ' + workshop.category
-            + ', Price: ' + workshop.price
-            + ' MKD, Free seats: ' + workshop.capacity}">
-        </span>
-
-    <br/>
-
-  </div>
-
-  <h2>Enter your information:</h2>
-
-  <label>Your Name:</label>
-  <input type="text" name="participantName" required>
-  <br/>
-
-  <label>Your Email:</label>
-  <input type="email" name="participantEmail" required>
-  <br/>
-
-  <h2>Choose number of seats:</h2>
-
-  <input type="number" name="numSeats" min="1" required>
-  <br/><br/>
-
-  <input type="submit" value="Register">
-
+<section sec:authorize="hasRole('USER')">
+<form th:action="@{/registration}" method="post">
+<h2>Register for a workshop</h2>
+<div th:each="w : ${workshops}">
+<label><input type="radio" name="workshopTitle" th:value="${w.title}" th:disabled="${w.capacity == 0}" required>
+<span th:text="${w.title + ' — ' + w.category + ', ' + w.price + ' MKD, free seats: ' + w.capacity}"></span></label><br>
+</div>
+<h3>Your information</h3>
+<label>Name:</label><input type="text" name="participantName" required>
+<label>Email:</label><input type="email" name="participantEmail" required>
+<label>Number of seats:</label><input type="number" name="numSeats" min="1" required>
+<button type="submit">Register</button>
 </form>
-
-</body>
-</html>
+</section>
+<p sec:authorize="isAnonymous()">Најавете се за да се регистрирате на работилница. <a th:href="@{/login}">Најава</a></p>
+</body></html>
