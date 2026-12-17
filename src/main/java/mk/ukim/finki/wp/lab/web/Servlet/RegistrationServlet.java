@@ -1,6 +1,5 @@
 package mk.ukim.finki.wp.lab.web.Servlet;
 
-import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -28,7 +27,7 @@ public class RegistrationServlet extends HttpServlet {
     }
 
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         IWebExchange webExchange = JakartaServletWebApplication
                 .buildApplication(getServletContext())
                 .buildExchange(req, resp);
@@ -54,7 +53,7 @@ public class RegistrationServlet extends HttpServlet {
     }
 
     @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         IWebExchange webExchange = JakartaServletWebApplication
                 .buildApplication(getServletContext())
                 .buildExchange(req, resp);
@@ -69,7 +68,7 @@ public class RegistrationServlet extends HttpServlet {
         Registration registration;
 
         try{
-            registration = _registrationService.register(workshopTitle,participantName,participantEmail,numSeats);
+            registration = _registrationService.register(workshopTitle,participantName,participantEmail,numSeats, req.getRemoteUser());
         }catch (IllegalArgumentException ex){
             String errorMessage = ex.getMessage();
             String encodedMessage = URLEncoder.encode(
