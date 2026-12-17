@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head><meta charset="utf-8"><title>My registrations</title></head><body>
+<h1>Мои регистрации</h1><p>Најавен: <span sec:authentication="name"></span></p>
+<a th:href="@{/workshops}">Работилници</a>
+<form th:action="@{/logout}" method="post"><button>Одјава</button></form>
+<p th:if="${#lists.isEmpty(registrations)}">Сè уште немате регистрации.</p>
+<table th:if="${!#lists.isEmpty(registrations)}" border="1" cellpadding="8">
+<thead><tr><th>Работилница</th><th>Инструктор</th><th>Број места</th><th>Вкупна цена</th><th></th></tr></thead>
+<tbody><tr th:each="r : ${registrations}">
+<td th:text="${r.workshop.title}"></td><td th:text="${r.workshop.instructor.name + ' ' + r.workshop.instructor.surname}"></td>
+<td th:text="${r.numberOfSeats}"></td><td th:text="${r.workshop.price * r.numberOfSeats}"></td>
+<td><form th:action="@{/my-registrations/{id}/cancel(id=${r.id})}" method="post"><button>Откажи</button></form></td>
+</tr></tbody></table></body></html>
