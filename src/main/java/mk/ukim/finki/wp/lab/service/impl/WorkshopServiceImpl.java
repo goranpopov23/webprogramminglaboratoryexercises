@@ -25,10 +25,11 @@ public class WorkshopServiceImpl implements WorkshopService {
 
     @Override
     public List<Workshop> search(String text, Double maxPrice) {
-        String q = text == null ? "" : text;
-        Double p = maxPrice == null ? Double.MAX_VALUE : maxPrice;
-        if (q.isBlank() && maxPrice == null) return listAll();
-        return workshopRepository.findAllByTitleContainingIgnoreCaseOrCategoryContainingIgnoreCaseOrPriceLessThanEqual(q, q, p);
+        String query = text == null ? "" : text.trim().toLowerCase();
+        return workshopRepository.findAll().stream()
+                .filter(w -> query.isEmpty() || w.getTitle().toLowerCase().contains(query) || w.getCategory().toLowerCase().contains(query))
+                .filter(w -> maxPrice == null || w.getPrice() <= maxPrice)
+                .toList();
     }
 
     @Override public List<Workshop> findAllByInstructor(Long id) { return workshopRepository.findAllByInstructor_Id(id); }
