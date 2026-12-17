@@ -29,20 +29,23 @@ public class DataHolder {
         this.registrationRepository = registrationRepository;
     }
 
+    private Instructor instructor(String name, String surname, String email, String expertise, String username) {
+        Instructor instructor = new Instructor(name, surname, email, expertise);
+        instructor.setUsername(username);
+        return instructor;
+    }
+
     @PostConstruct
     public void init() {
 
         if (instructorRepository.count() == 0) {
 
             List<Instructor> instructors = List.of(
-                    new Instructor("John", "Smith",
-                            "john.smith@gmail.com", "Java Programming"),
+                    instructor("John", "Smith", "john.smith@gmail.com", "Java Programming", "john.smith"),
 
-                    new Instructor("Sarah", "Johnson",
-                            "sarah.johnson@gmail.com", "Spring Boot"),
+                    instructor("Sarah", "Johnson", "sarah.johnson@gmail.com", "Spring Boot", "sarah.johnson"),
 
-                    new Instructor("Michael", "Brown",
-                            "michael.brown@gmail.com", "Web Development")
+                    instructor("Michael", "Brown", "michael.brown@gmail.com", "Web Development", "michael.brown")
             );
 
             instructorRepository.saveAll(instructors);
