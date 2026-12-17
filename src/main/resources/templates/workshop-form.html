@@ -1,62 +1,31 @@
-
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="utf-8">
-  <title>Workshop Form</title>
-</head>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head><meta charset="utf-8"><title>Workshop Form</title></head>
 <body>
-
+<div>
+<a th:href="@{/workshops}">Workshops</a>
+<a sec:authorize="hasRole('INSTRUCTOR')" th:href="@{/my-workshops}">My workshops</a>
+<form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" style="display:inline"><button>Одјава</button></form>
+</div>
 <h1>Workshop Form</h1>
-
-<form th:action="${formAction}" method="POST">
-
-  <label>Title:</label>
-  <input type="text" name="title"
-         th:value="${workshop.title}" required>
-  <br/><br/>
-
-  <label>Category:</label>
-  <input type="text" name="category"
-         th:value="${workshop.category}" required>
-  <br/><br/>
-
-  <label>Price:</label>
-  <input type="number" name="price"
-         min="0" step="0.01"
-         th:value="${workshop.price}" required>
-  <br/><br/>
-
-  <label>Capacity:</label>
-  <input type="number" name="capacity"
-         min="0"
-         th:value="${workshop.capacity}" required>
-  <br/><br/>
-
-  <label>Instructor:</label>
-
-  <select name="instructorId" required>
-
-    <option value="">Select instructor</option>
-
-    <option th:each="instructor : ${instructors}"
-            th:value="${instructor.id}"
-            th:text="${instructor.name + ' ' + instructor.surname}"
-            th:selected="${workshop.instructor != null
-                    and workshop.instructor.id == instructor.id}">
-    </option>
-
-  </select>
-
-  <br/><br/>
-
-  <button type="submit">Save Workshop</button>
-
+<form th:action="${formAction}" method="post">
+<label>Title:</label><input type="text" name="title" th:value="${workshop.title}" required><br><br>
+<label>Category:</label><input type="text" name="category" th:value="${workshop.category}" required><br><br>
+<label>Price:</label><input type="number" name="price" min="0" step="0.01" th:value="${workshop.price}" required><br><br>
+<label>Capacity:</label><input type="number" name="capacity" min="0" th:value="${workshop.capacity}" required><br><br>
+<div th:if="${isInstructor}">
+<strong>Instructor:</strong>
+<span th:text="${currentInstructor != null ? currentInstructor.name + ' ' + currentInstructor.surname : workshop.instructor.name + ' ' + workshop.instructor.surname}"></span>
+</div>
+<div sec:authorize="hasRole('ADMIN')">
+<label>Instructor:</label>
+<select name="instructorId" required>
+<option value="">Select instructor</option>
+<option th:each="i : ${instructors}" th:value="${i.id}" th:text="${i.name + ' ' + i.surname}"
+th:selected="${workshop.instructor != null and workshop.instructor.id == i.id}"></option>
+</select>
+</div>
+<button type="submit">Save Workshop</button>
 </form>
-
-<br/>
-
-<a href="/workshops">Back to workshops</a>
-
-</body>
-</html>
+<p><a th:href="@{/workshops}">Back to workshops</a></p>
+</body></html>
